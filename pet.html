@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PetMatch — Adopt a Friend</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{  --bg: #e6f7ff;  --card: #ffffff; --muted:#667085; --accent: #00aaff;--hover:#80c1ff;--heartSaved:#ff4d6d;--heartUnsaved:#ffffff;  --text: #111827; --btn-bg: #00aaff; --btn-text: #ffffff; }
+  *{box-sizing:border-box} html,body{height:100%} body{font-family:Inter,system-ui,Segoe UI,Roboto,Arial;margin:0;background:var(--bg);color:#333}
+  .app{max-width:1100px;margin:28px auto;padding:20px}
+  .header{display:flex;align-items:center;gap:14px}
+  .logo{display:flex;align-items:center;gap:12px}
+  .mark{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,#b3e0ff,#80c1ff);display:grid;place-items:center;font-weight:900}
+  .brand h1{margin:0;font-size:20px}.brand p{margin:0;font-size:12px;color:var(--muted)}
+  .card{background:var(--card);padding:16px;border-radius:14px;box-shadow:0 8px 30px rgba(18,18,18,0.06)}
+  .layout{display:grid;grid-template-columns:240px 1fr;gap:18px;margin-top:18px}
+  nav{position:sticky;top:22px}
+  .nav-list{display:flex;flex-direction:column;gap:8px}
+  .nav-btn{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;color:#444;text-decoration:none;cursor:pointer;transition:all .2s ease}
+  .nav-btn.active{background:linear-gradient(90deg,#b3e0ff,#80c1ff);color:white}
+  .main{display:grid;grid-template-rows:auto 1fr;gap:12px}
+  .controls{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .search input{padding:10px;border-radius:10px;border:1px solid #cce6ff;background:#f0faff;min-width:220px}
+  .chips{display:flex;gap:8px}
+  .chip{padding:8px 12px;border-radius:999px;border:1px solid #cce6ff;background:#fff;cursor:pointer}.chip.active{background:#b3e0ff}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+  .pet {
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--card);
+  color: var(--text);
+  transition: transform .18s, box-shadow .18s, background .3s, color .3s;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+}
+
+.pet:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 14px 30px rgba(0,0,0,0.12);
+}
+
+/* Make pet images adjust slightly for dark themes */
+.pet .img img {
+  width: 100%;
+  height: 170px;
+  object-fit: cover;
+  border-bottom: 1px solid rgba(0,0,0,0.05);
+}
+
+/* 🩵 Pastel mode — soft shadows and lighter tone */
+body.pastel-theme .pet {
+  background: #fff8fa;
+  box-shadow: 0 8px 20px rgba(255,192,203,0.25);
+}
+
+/* 🌙 Dark mode — softer shadows and deeper contrast */
+body.dark-theme .pet {
+  background: #1e1e1e;
+  color: #f2f2f2;
+  box-shadow: 0 6px 16px rgba(255,255,255,0.05);
+}
+
+body.dark-theme .pet:hover {
+  box-shadow: 0 10px 24px rgba(255,255,255,0.1);
+}
+
+  .pet .img{height:170px;display:grid;place-items:center;font-weight:800;overflow:hidden}
+  .pet .img img{width:100%;height:170px;object-fit:cover}
+  .meta{padding:12px}
+  .row{display:flex;justify-content:space-between;align-items:center}
+  .btn{padding:6px 12px;border-radius:8px;border:none;cursor:pointer;transition:all .2s ease;font-weight:600}
+  .btn:hover{opacity:.85}
+  .btn-profile{background:var(--accent);color:white}
+  .btn-view{background:#4dd2ff;color:white}
+  .btn-adopt{background:#1a8cff;color:white}
+  .btn-heart{background:var(--heartUnsaved);color:var(--heartSaved);border:1px solid #cce6ff;font-size:18px;width:36px;height:36px;display:flex;align-items:center;justify-content:center}
+  .btn-heart.saved{background:var(--heartSaved);color:white}
+  .page{display:none;animation:fade .18s ease both}.page.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .detail-card{display:flex;gap:16px;align-items:flex-start}
+  .detail-card .left{width:220px;border-radius:10px;overflow:hidden}.detail-card .right{flex:1}
+  .field{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+  .input,textarea,select{padding:10px;border-radius:10px;border:1px solid #cce6ff}
+  textarea{min-height:110px}
+  .muted{color:var(--muted);font-size:13px}
+  footer{margin-top:18px;text-align:center;color:var(--muted);font-size:13px}
+  @media(max-width:920px){.layout{grid-template-columns:1fr}.nav-list{flex-direction:row;overflow:auto;padding:8px 0}.nav-btn{white-space:nowrap}}
+
+  /* Light Theme */
+body.light-theme {
+  --bg: #e6f7ff;
+  --card: #ffffff;
+  --muted: #6b6b6b;
+  --accent: #4da6ff;
+  --hover: #80c1ff;
+  --heartSaved: #ff4d6d;
+  --heartUnsaved: #ffffff;
+  --text: #111827;
+}
+
+/* Dark Theme */
+body.dark-theme {
+  --bg: #1a1a1a;
+  --card: #262626;
+  --muted: #b5b5b5;
+  --accent: #4da6ff;
+  --hover: #3385ff;
+  --heartSaved: #ff4d6d;
+  --heartUnsaved: #262626;
+  --text: #f2f2f2;
+}
+
+/* Pastel Theme */
+body.pastel-theme {
+  --bg: #fff4f4;
+  --card: #ffffff;
+  --muted: #8b8b8b;
+  --accent: #ffb6c1;
+  --hover: #ffc8dd;
+  --heartSaved: #ff4d6d;
+  --heartUnsaved: #ffffff;
+  --text: #333333;
+}
+
+  
+
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <div class="logo">
+      <div class="mark">🐶</div>
+      <div class="brand"><h1>PetMatch</h1><p>Find a friend for life</p></div>
+    </div>
+    <div style="margin-left:auto"><button class="btn btn-profile" id="profileBtn">Profile</button></div>
+  </header>
+  <div class="layout">
+    <nav class="card">
+      <div class="nav-list">
+        <div class="nav-btn active" data-view="home">🏠 Home</div>
+        <div class="nav-btn" data-view="about">💡 About Us</div>
+        <div class="nav-btn" data-view="favorites">❤ Favorites</div>
+        <div class="nav-btn" data-view="guidelines">📜 Adoption Guidelines</div>
+        <div class="nav-btn" data-view="givePet">🐾 Give a Pet</div>
+        <div class="nav-btn" data-view="settings">⚙ Settings</div>
+      </div>
+    </nav>
+    <main class="main">
+      <!-- Home Page -->
+      <section id="home" class="card page active">
+        <div class="controls">
+          <div style="display:flex;gap:10px;align-items:center">
+            <div class="search"><input id="search" placeholder="Search by name, breed or age" /></div>
+            <div class="chips" id="filters">
+              <div class="chip active" data-filter="all">All</div>
+              <div class="chip" data-filter="dog">Dogs</div>
+              <div class="chip" data-filter="cat">Cats</div>
+              <div class="chip" data-filter="other">Others</div>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:14px" class="grid" id="petGrid"></div>
+      </section>
+
+      <!-- Profile -->
+      <section id="profilePage" class="card page">
+        <h2>User Profile</h2>
+        <form id="userProfileForm">
+          <div class="field"><label>Name</label><input class="input" id="userName" required></div>
+          <div class="field"><label>Email</label><input class="input" type="email" id="userEmail" required></div>
+          <div class="field"><label>Phone</label><input class="input" id="userPhone" required></div>
+          <div class="field"><label>Address</label><textarea id="userAddress"></textarea></div>
+          <button type="submit" class="btn btn-profile">Save Profile</button>
+        </form>
+      </section>
+
+      <!-- Give a Pet -->
+      <section id="givePet" class="card page">
+        <h2>Submit Your Pet for Adoption</h2>
+        <form id="submitPetForm">
+          <div class="field"><label>Pet Name</label><input class="input" id="petName" required></div>
+          <div class="field"><label>Type</label><select id="petType"><option>Dog</option><option>Cat</option><option>Other</option></select></div>
+          <div class="field"><label>Age</label><input class="input" id="petAge" required></div>
+          <div class="field"><label>Breed</label><input class="input" id="petBreed"></div>
+          <div class="field"><label>Description</label><textarea id="petDesc"></textarea></div>
+          <div class="field"><label>Health Info</label><input class="input" id="petHealth"></div>
+          <div class="field"><label>Image URL</label><input class="input" id="petImg"></div>
+          <button type="submit" class="btn btn-adopt">Submit Pet</button>
+        </form>
+      </section>
+
+      <!-- Adopt Form -->
+      <section id="adoptPet" class="card page">
+        <h2>Adopt a Pet</h2>
+        <form id="adoptForm">
+          <div class="field"><label>Pet Name</label><input class="input" id="adoptPetName" readonly></div>
+          <div class="field"><label>Your Name</label><input class="input" id="adopterName" required></div>
+          <div class="field"><label>Email</label><input class="input" type="email" id="adopterEmail" required></div>
+          <div class="field"><label>Phone</label><input class="input" id="adopterPhone" required></div>
+          <div class="field"><label>Address</label><textarea id="adopterAddress" required></textarea></div>
+          <button type="submit" class="btn btn-adopt">Submit Adoption Request</button>
+        </form>
+      </section>
+
+      <!-- Pet Details -->
+      <section id="petDetail" class="card page"><div id="petDetailContent"></div></section>
+
+      <!-- Other Sections -->
+      <section id="about" class="card page"><h2>About PetMatch</h2><p class="muted">Welcome to PetMatch! We connect loving homes with animals in need. Each pet has been checked, vaccinated, and is ready for adoption. Our goal is to help every animal find a happy, forever home.</p></section>
+      <section id="favorites" class="card page"><h2>Your Favorites</h2><p class="muted">Pets you saved will appear here.</p><div id="favGrid" class="grid" style="margin-top:12px"></div></section>
+      <section id="guidelines" class="card page"><h2>Adoption Guidelines</h2><ol><li>Ensure you have time, space, and resources to care for a pet long-term.</li><li>Home-check, vet checks, and adoption fee.</li><li>Be honest about lifestyle — some pets need active families.</li><li>Pre-adoption planning: pet-proofing, budgeting, vaccinations.</li><li>Love and care unconditionally.</li></ol></section>
+      <section id="settings" class="card page">
+      <h2>Settings</h2>
+    <div style="display:flex;flex-direction:column;gap:18px;margin-top:12px">
+
+    <!-- Theme -->
+    <div style="display:flex;align-items:flex-start;gap:12px">
+      <div style="font-size:22px">🎨</div>
+      <div style="flex:1">
+        <div style="font-weight:700">Theme</div>
+        <div class="muted">Choose your preferred theme</div>
+        <div style="margin-top:8px">
+          <select id="themeSelect" class="input" style="max-width:200px">
+            <option value="light">🌤 Light</option>
+            <option value="dark">🌙 Dark</option>
+            <option value="pastel">🩵 Pastel</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Account -->
+    <div style="display:flex;align-items:flex-start;gap:12px">
+      <div style="font-size:22px">👤</div>
+      <div style="flex:1">
+        <div style="font-weight:700">Account</div>
+        <div class="muted">Manage your profile details and preferences.</div>
+        <div style="margin-top:8px">
+          <button class="btn btn-view" onclick="showPage('profilePage')">Edit Profile</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Storage & Data -->
+    <div style="display:flex;align-items:flex-start;gap:12px">
+      <div style="font-size:22px">💾</div>
+      <div style="flex:1">
+        <div style="font-weight:700">Storage & Data</div>
+        <div class="muted">View and clear locally stored data (favorites, profile, adoptions).</div>
+        <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-view" onclick="clearFavorites()">Clear Favorites</button>
+          <button class="btn btn-view" onclick="clearProfile()">Clear Profile</button>
+          <button class="btn btn-view" onclick="clearAllData()">Clear All Data</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- App Language -->
+    <div style="display:flex;align-items:flex-start;gap:12px">
+      <div style="font-size:22px">🌐</div>
+      <div style="flex:1">
+        <div style="font-weight:700">App Language</div>
+        <div class="muted">Select your preferred app language.</div>
+        <div style="margin-top:8px">
+          <select id="languageSelect" class="input" style="max-width:200px">
+            <option value="en">English</option>
+            <option value="hi">Hindi</option>
+            <option value="mr">Marathi</option>
+            <option value="es">Spanish</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Privacy -->
+    <div style="display:flex;align-items:flex-start;gap:12px">
+      <div style="font-size:22px">🔒</div>
+      <div style="flex:1">
+        <div style="font-weight:700">Privacy</div>
+        <div class="muted">Learn how we handle your data and ensure your security.</div>
+        <div style="margin-top:8px">
+          <button class="btn btn-profile" onclick="alert('We do not collect or share any personal data. All data stays in your browser localStorage.')">View Policy</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+    </main>
+  </div>
+  <footer>© 2025 PetMatch — Built with ♥</footer>
+</div>
+
+
+
+
+<script>
+
+
+const PETS = [
+  { id: 1, name: 'Bella', type: 'dog', age: '2y', breed: 'Beagle', desc: 'A playful puppy who loves kids!', health: 'Vaccinated', img: 'photo-1631048905843-88f82fba8fd4.jpeg' },
+  { id: 2, name: 'Milo', type: 'cat', age: '3y', breed: 'Siamese', desc: 'Calm and loving cat, perfect for apartments.', health: 'Vaccinated', img: 'download (4).jpeg' },
+  { id: 3, name: 'Coco', type: 'parrot', age: '1y', breed: 'Parrot', desc: 'Talkative parrot that loves attention!', health: 'Healthy', img: 'download (5).jpeg' },
+  { id: 4, name: 'Max', type: 'dog', age: '4y', breed: 'Labrador', desc: 'Loyal and playful, great family dog.', health: 'Vaccinated', img: 'download.jpeg' },
+  { id: 5, name: 'Luna', type: 'cat', age: '2y', breed: 'Persian', desc: 'Sweet and calm, loves to cuddle.', health: 'Vaccinated', img: 'download (2).jpeg' },
+  { id: 6, name: 'Kiwi', type: 'rabbit', age: '1y', breed: 'Netherland Dwarf', desc: 'Cute little bunny, very friendly.', health: 'Healthy', img: 'download (3).jpeg' }
+];
+
+// load favorites from localStorage (fallback to empty array)
+let favorites = JSON.parse(localStorage.getItem('petmatch_favs') || '[]');
+
+// Cached DOM references
+const navButtons = document.querySelectorAll('.nav-btn');
+const pages = document.querySelectorAll('.page');
+const petGrid = document.getElementById('petGrid');
+const favGrid = document.getElementById('favGrid');
+const petDetail = document.getElementById('petDetailContent');
+
+const userProfileForm = document.getElementById('userProfileForm');
+const submitPetForm = document.getElementById('submitPetForm');
+const adoptForm = document.getElementById('adoptForm');
+
+// Navigation buttons
+navButtons.forEach(btn => {
+  btn.addEventListener('click', () => {
+    navButtons.forEach(x => x.classList.remove('active'));
+    btn.classList.add('active');
+    showPage(btn.dataset.view);
+  });
+});
+
+// Profile button (if present)
+const profileBtn = document.getElementById('profileBtn');
+if (profileBtn) {
+  profileBtn.addEventListener('click', () => {
+    navButtons.forEach(x => x.classList.remove('active'));
+    pages.forEach(p => p.classList.remove('active'));
+    const profilePage = document.getElementById('profilePage');
+    if (profilePage) profilePage.classList.add('active');
+
+    const user = JSON.parse(localStorage.getItem('petmatch_user') || '{}');
+    if (user.name) document.getElementById('userName').value = user.name;
+    if (user.email) document.getElementById('userEmail').value = user.email;
+    if (user.phone) document.getElementById('userPhone').value = user.phone;
+    if (user.address) document.getElementById('userAddress').value = user.address;
+  });
+}
+
+function showPage(id) {
+  pages.forEach(p => p.classList.remove('active'));
+  const page = document.getElementById(id);
+  if (page) page.classList.add('active');
+
+  if (id === 'favorites') renderFavorites();
+}
+
+// Render pet cards into a container (defaults to main grid)
+function renderPetCards(list = PETS, container = petGrid) {
+  if (!container) return;
+  container.innerHTML = '';
+
+  list.forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'pet card';
+    // Use template literal for innerHTML
+    card.innerHTML = `
+      <div class="img">
+        <img src="${p.img}" alt="${p.name}">
+      </div>
+      <div class="meta">
+        <h3>${p.name}</h3>
+        <p class="muted">${p.breed} · ${p.age}</p>
+        <p>${p.desc}</p>
+        <div class="row">
+          <div class="muted">${(p.type || '').toString().toUpperCase()}</div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-adopt" onclick="openAdopt(${p.id})">Adopt</button>
+            <button class="btn btn-view" onclick="openView(${p.id})">View</button>
+            <button class="btn btn-heart ${favorites.includes(p.id) ? 'saved' : ''}" onclick="toggleFav(${p.id}, this)">
+              ${favorites.includes(p.id) ? '❤' : '🤍'}
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+// Toggle favorite status
+function toggleFav(id, btn) {
+  if (!btn) {
+    // If button element not passed, just toggle data and re-render
+    if (!favorites.includes(id)) favorites.push(id);
+    else favorites = favorites.filter(x => x !== id);
+  } else {
+    if (!favorites.includes(id)) {
+      favorites.push(id);
+      btn.textContent = '❤';
+      btn.classList.add('saved');
+    } else {
+      favorites = favorites.filter(x => x !== id);
+      btn.textContent = '🤍';
+      btn.classList.remove('saved');
+    }
+  }
+  localStorage.setItem('petmatch_favs', JSON.stringify(favorites));
+  renderFavorites();
+}
+
+// Render favorites area
+function renderFavorites() {
+  if (!favGrid) return;
+  const favs = PETS.filter(p => favorites.includes(p.id));
+  favGrid.innerHTML = '';
+  if (!favs.length) {
+    favGrid.innerHTML = '<div class="muted">No favorites yet.</div>';
+    return;
+  }
+  renderPetCards(favs, favGrid);
+}
+
+// Save user profile
+if (userProfileForm) {
+  userProfileForm.addEventListener('submit', ev => {
+    ev.preventDefault();
+    const user = {
+      name: document.getElementById('userName').value,
+      email: document.getElementById('userEmail').value,
+      phone: document.getElementById('userPhone').value,
+      address: document.getElementById('userAddress').value
+    };
+    localStorage.setItem('petmatch_user', JSON.stringify(user));
+    alert('Profile saved!');
+  });
+}
+
+// Submit new pet form
+if (submitPetForm) {
+  submitPetForm.addEventListener('submit', ev => {
+    ev.preventDefault();
+    const pet = {
+      id: Date.now(),
+      name: document.getElementById('petName').value,
+      type: document.getElementById('petType').value,
+      age: document.getElementById('petAge').value,
+      breed: document.getElementById('petBreed').value,
+      desc: document.getElementById('petDesc').value,
+      health: document.getElementById('petHealth').value,
+      img: document.getElementById('petImg').value
+    };
+    let submitted = JSON.parse(localStorage.getItem('petmatch_submitted') || '[]');
+    submitted.push(pet);
+    localStorage.setItem('petmatch_submitted', JSON.stringify(submitted));
+    alert('Pet submitted for adoption!');
+    submitPetForm.reset();
+  });
+}
+
+// View Pet Details
+function openView(id) {
+  const pet = PETS.find(p => p.id === id);
+  if (!pet || !petDetail) return;
+  petDetail.innerHTML = `
+    <div class="detail-card">
+      <div class="left">
+        <img src="${pet.img}" alt="${pet.name}" style="width:100%; border-radius:10px;">
+      </div>
+      <div class="right">
+        <h2>${pet.name}</h2>
+        <p><strong>Breed:</strong> ${pet.breed}</p>
+        <p><strong>Age:</strong> ${pet.age}</p>
+        <p><strong>Type:</strong> ${pet.type}</p>
+        <p><strong>Health Info:</strong> ${pet.health}</p>
+        <p>${pet.desc}</p>
+        <button class="btn btn-adopt" onclick="openAdopt(${pet.id})">Adopt</button>
+      </div>
+    </div>
+  `;
+  showPage('petDetail');
+}
+
+// Adopt Flow
+function openAdopt(id) {
+  const pet = PETS.find(p => p.id === id);
+  if (!pet) return;
+  showPage('adoptPet');
+  const adoptPetName = document.getElementById('adoptPetName');
+  if (adoptPetName) adoptPetName.value = pet.name;
+}
+
+if (adoptForm) {
+  adoptForm.addEventListener('submit', ev => {
+    ev.preventDefault();
+    const request = {
+      petName: document.getElementById('adoptPetName').value,
+      name: document.getElementById('adopterName').value,
+      email: document.getElementById('adopterEmail').value,
+      phone: document.getElementById('adopterPhone').value,
+      address: document.getElementById('adopterAddress').value
+    };
+    let adoptions = JSON.parse(localStorage.getItem('petmatch_adoptions') || '[]');
+    adoptions.push(request);
+    localStorage.setItem('petmatch_adoptions', JSON.stringify(adoptions));
+    alert(`Adoption request for ${request.petName} submitted!`);
+    adoptForm.reset();
+    showPage('home');
+  });
+}
+
+// Initialization
+renderPetCards();
+renderFavorites();
+
+// Make functions available on window for inline onclick handlers
+window.openView = openView;
+window.openAdopt = openAdopt;
+window.toggleFav = toggleFav;
+
+if (!localStorage.getItem('petmatch_user')) {
+  window.location.href = 'login.html';
+}
+
+/// ---- THEME HANDLING ----
+const themeSelect = document.getElementById('themeSelect');
+
+function applyTheme(theme) {
+  document.body.classList.remove('dark-theme', 'pastel-theme', 'light-theme');
+
+  if (theme === 'dark') {
+    document.body.classList.add('dark-theme');
+  } else if (theme === 'pastel') {
+    document.body.classList.add('pastel-theme');
+  } else {
+    document.body.classList.add('light-theme');
+  }
+
+  localStorage.setItem('petmatch_theme', theme);
+}
+
+// Load saved theme on startup
+const savedTheme = localStorage.getItem('petmatch_theme') || 'light';
+applyTheme(savedTheme);
+if (themeSelect) themeSelect.value = savedTheme;
+
+themeSelect.addEventListener('change', e => {
+  applyTheme(e.target.value);
+});
+
+
+/// ---- LANGUAGE HANDLING ----
+const languageSelect = document.getElementById('languageSelect');
+
+// Translation dictionary
+const translations = {
+  en: {
+    home: "Home",
+    about: "About Us",
+    favorites: "Favorites",
+    guidelines: "Adoption Guidelines",
+    givePet: "Give a Pet",
+    settings: "Settings",
+    profile: "Profile",
+    welcomeMsg: "Find a friend for life",
+    aboutText: "Welcome to PetMatch! We connect loving homes with animals in need. Each pet has been checked, vaccinated, and is ready for adoption. Our goal is to help every animal find a happy, forever home.",
+    favoritesText: "Pets you saved will appear here.",
+    guidelinesList: [
+      "Ensure you have time, space, and resources to care for a pet long-term.",
+      "Home-check, vet checks, and adoption fee.",
+      "Be honest about lifestyle — some pets need active families.",
+      "Pre-adoption planning: pet-proofing, budgeting, vaccinations.",
+      "Love and care unconditionally."
+    ],
+    footer: "© 2025 PetMatch — Built with ♥"
+  },
+  hi: {
+    home: "होम",
+    about: "हमारे बारे में",
+    favorites: "पसंदीदा",
+    guidelines: "गोद लेने के दिशा-निर्देश",
+    givePet: "पालतू दें",
+    settings: "सेटिंग्स",
+    profile: "प्रोफाइल",
+    welcomeMsg: "जीवनभर के लिए एक दोस्त खोजें",
+    aboutText: "PetMatch में आपका स्वागत है! हम प्रेमपूर्ण घरों को ज़रूरतमंद जानवरों से जोड़ते हैं। हर पालतू जानवर की जांच की गई है, टीकाकरण हुआ है और वह गोद लेने के लिए तैयार है। हमारा लक्ष्य हर जानवर को एक खुशहाल, स्थायी घर दिलाना है।",
+    favoritesText: "आपके द्वारा सहेजे गए पालतू यहाँ दिखाई देंगे।",
+    guidelinesList: [
+      "सुनिश्चित करें कि आपके पास दीर्घकालिक रूप से पालतू जानवर की देखभाल करने के लिए समय, स्थान और संसाधन हैं।",
+      "घर-जांच, पशु चिकित्सक जांच और गोद लेने की फीस।",
+      "अपनी जीवनशैली के बारे में ईमानदार रहें — कुछ पालतू अधिक सक्रिय परिवारों के लिए उपयुक्त हैं।",
+      "पूर्व-गोद लेने की योजना: पालतू-सुरक्षा, बजट, टीकाकरण।",
+      "निस्वार्थ प्रेम और देखभाल करें।"
+    ],
+    footer: "© 2025 PetMatch — प्यार से बनाया गया ♥"
+  },
+  mr: {
+    home: "मुख्यपृष्ठ",
+    about: "आमच्याबद्दल",
+    favorites: "आवडते",
+    guidelines: "दत्तक घेण्याचे नियम",
+    givePet: "पालतू द्या",
+    settings: "सेटिंग्ज",
+    profile: "प्रोफाइल",
+    welcomeMsg: "आयुष्यभराचा मित्र शोधा",
+    aboutText: "PetMatch मध्ये आपले स्वागत आहे! आम्ही प्रेमळ घरांना गरजू प्राण्यांशी जोडतो. प्रत्येक पाळीव प्राण्याची तपासणी आणि लसीकरण झाले आहे आणि तो दत्तक घेण्यासाठी तयार आहे. आमचे उद्दिष्ट प्रत्येक प्राण्याला आनंदी, कायमस्वरूपी घर मिळवून देणे आहे.",
+    favoritesText: "तुम्ही जतन केलेले पाळीव प्राणी येथे दिसतील.",
+    guidelinesList: [
+      "दीर्घकाळ पाळीव प्राण्याची काळजी घेण्यासाठी वेळ, जागा आणि साधने आहेत याची खात्री करा.",
+      "घर तपासणी, पशुवैद्य तपासणी आणि दत्तक शुल्क.",
+      "तुमच्या जीवनशैलीबद्दल प्रामाणिक रहा — काही प्राणी सक्रिय कुटुंबांसाठी योग्य असतात.",
+      "दत्तक घेण्यापूर्वी नियोजन करा: पाळीव प्राणी-सुरक्षितता, बजेट, लसीकरण.",
+      "निःस्वार्थ प्रेम आणि काळजी घ्या."
+    ],
+    footer: "© 2025 PetMatch — प्रेमाने तयार केलेले ♥"
+  },
+  es: {
+    home: "Inicio",
+    about: "Sobre nosotros",
+    favorites: "Favoritos",
+    guidelines: "Guías de adopción",
+    givePet: "Dar una mascota",
+    settings: "Configuraciones",
+    profile: "Perfil",
+    welcomeMsg: "Encuentra un amigo para toda la vida",
+    aboutText: "¡Bienvenido a PetMatch! Conectamos hogares amorosos con animales necesitados. Cada mascota ha sido revisada, vacunada y está lista para ser adoptada. Nuestro objetivo es ayudar a cada animal a encontrar un hogar feliz y permanente.",
+    favoritesText: "Tus mascotas guardadas aparecerán aquí.",
+    guidelinesList: [
+      "Asegúrate de tener tiempo, espacio y recursos para cuidar una mascota a largo plazo.",
+      "Verificación del hogar, del veterinario y tarifa de adopción.",
+      "Sé honesto sobre tu estilo de vida — algunas mascotas necesitan familias activas.",
+      "Planificación previa a la adopción: seguridad, presupuesto, vacunas.",
+      "Ama y cuida incondicionalmente."
+    ],
+    footer: "© 2025 PetMatch — Construido con ♥"
+  }
+};
+
+// Function to apply language
+function applyLanguage(lang) {
+  const t = translations[lang] || translations.en;
+
+  // Navigation buttons
+  const navMap = {
+    home: "🏠 " + t.home,
+    about: "💡 " + t.about,
+    favorites: "❤ " + t.favorites,
+    guidelines: "📜 " + t.guidelines,
+    givePet: "🐾 " + t.givePet,
+    settings: "⚙ " + t.settings,
+  };
+  Object.keys(navMap).forEach(key => {
+    const el = document.querySelector('.nav-btn[data-view="${key}"]');
+    if (el) el.textContent = navMap[key];
+  });
+
+  // Header text
+  document.querySelector(".brand p").textContent = t.welcomeMsg;
+  document.getElementById("about").querySelector("p").textContent = t.aboutText;
+  document.getElementById("favorites").querySelector("p").textContent = t.favoritesText;
+
+  // Guidelines list
+  const guidelinesEl = document.querySelector("#guidelines ol");
+  guidelinesEl.innerHTML = "";
+  t.guidelinesList.forEach(item => {
+    const li = document.createElement("li");
+    li.textContent = item;
+    guidelinesEl.appendChild(li);
+  });
+
+  // Footer
+  document.querySelector("footer").textContent = t.footer;
+
+  // Save language
+  localStorage.setItem("petmatch_lang", lang);
+}
+
+// Load saved language
+const savedLang = localStorage.getItem("petmatch_lang") || "en";
+applyLanguage(savedLang);
+if (languageSelect) languageSelect.value = savedLang;
+
+// Listen for language change
+languageSelect.addEventListener("change", e => {
+  applyLanguage(e.target.value);
+});
+// ---- STORAGE & DATA HANDLING ----
+
+// Clear Favorites
+function clearFavorites() {
+  if (confirm("Are you sure you want to clear all favorite pets?")) {
+    localStorage.removeItem("petmatch_favs");
+    favorites = []; // if your site keeps favorites in memory
+    renderFavorites && renderFavorites(); // re-render if function exists
+    alert("✅ All favorites cleared!");
+  }
+}
+
+// Clear Profile
+function clearProfile() {
+  if (confirm("Are you sure you want to clear your profile data?")) {
+    localStorage.removeItem("petmatch_user");
+    alert("👤 Profile data cleared!");
+  }
+}
+
+// Clear All Data
+function clearAllData() {
+  if (confirm("⚠ This will clear all PetMatch data (favorites, profile, settings). Continue?")) {
+    localStorage.removeItem("petmatch_favs");
+    localStorage.removeItem("petmatch_user");
+    localStorage.removeItem("petmatch_theme");
+    localStorage.removeItem("petmatch_lang");
+
+    favorites = [];
+    renderFavorites && renderFavorites();
+
+    alert("🧹 All PetMatch data cleared!");
+    location.reload(); // refresh to reset UI
+  }
+}
+
+</script>
+</body>
+</html>

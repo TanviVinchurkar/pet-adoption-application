@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Login — PetMatch</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e6f7ff;--card:#fff;--accent:#4da6ff;--hover:#80c1ff;--muted:#6b6b6b;}
+body{
+  font-family:'Inter',sans-serif;
+  background:var(--bg);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+  margin:0;
+}
+.container{
+  background:var(--card);
+  padding:36px;
+  border-radius:16px;
+  box-shadow:0 8px 30px rgba(18,18,18,0.06);
+  width:100%;
+  max-width:360px;
+  text-align:center;
+}
+h1{margin-bottom:8px;font-size:26px;}
+p{color:var(--muted);font-size:14px;margin-top:0;margin-bottom:22px;}
+input{
+  width:100%;
+  padding:10px;
+  margin:8px 0;
+  border:1px solid #cce6ff;
+  border-radius:10px;
+  background:#f0faff;
+}
+button{
+  width:100%;
+  padding:10px;
+  background:var(--accent);
+  border:none;
+  color:white;
+  font-weight:600;
+  border-radius:10px;
+  cursor:pointer;
+  transition:.2s;
+}
+button:hover{background:var(--hover);}
+.toggle{margin-top:14px;color:var(--accent);cursor:pointer;font-weight:600;}
+.logo{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  margin-bottom:12px;
+  font-size:20px;
+  font-weight:700;
+}
+</style>
+</head>
+<body>
+<div class="container" id="loginBox">
+  <div class="logo">🐶 PetMatch</div>
+  <h1>Welcome Back</h1>
+  <p>Log in to find your perfect pet friend.</p>
+  <form id="loginForm">
+    <input type="email" id="loginEmail" placeholder="Email" required>
+    <input type="password" id="loginPassword" placeholder="Password" required>
+    <button type="submit">Login</button>
+  </form>
+  <div class="toggle" id="showSignup">Don’t have an account? Sign up</div>
+</div>
+
+<div class="container" id="signupBox" style="display:none;">
+  <div class="logo">🐶 PetMatch</div>
+  <h1>Create Account</h1>
+  <p>Join PetMatch and adopt your new best friend!</p>
+  <form id="signupForm">
+    <input type="text" id="signupName" placeholder="Full Name" required>
+    <input type="email" id="signupEmail" placeholder="Email" required>
+    <input type="password" id="signupPassword" placeholder="Password" required>
+    <button type="submit">Sign Up</button>
+  </form>
+  <div class="toggle" id="showLogin">Already have an account? Login</div>
+</div>
+
+<script>
+// Switch between login & signup
+const loginBox = document.getElementById('loginBox');
+const signupBox = document.getElementById('signupBox');
+document.getElementById('showSignup').onclick = () => {
+  loginBox.style.display = 'none';
+  signupBox.style.display = 'block';
+};
+document.getElementById('showLogin').onclick = () => {
+  signupBox.style.display = 'none';
+  loginBox.style.display = 'block';
+};
+
+// Handle signup
+document.getElementById('signupForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const user = {
+    name: document.getElementById('signupName').value,
+    email: document.getElementById('signupEmail').value,
+    password: document.getElementById('signupPassword').value
+  };
+  localStorage.setItem('petmatch_user', JSON.stringify(user));
+  alert('Account created successfully!');
+  window.location.href = 'pet.html'; // redirect to main PetMatch site
+});
+
+// Handle login
+document.getElementById('loginForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const saved = JSON.parse(localStorage.getItem('petmatch_user') || '{}');
+  const email = document.getElementById('loginEmail').value;
+  const pass = document.getElementById('loginPassword').value;
+
+  if (saved.email === email && saved.password === pass) {
+    alert('Login successful!');
+    window.location.href = 'pet.html';// redirect to main PetMatch site
+  } else {
+    alert('Invalid email or password.');
+  }
+});
+</script>
+</body>
+</html>
